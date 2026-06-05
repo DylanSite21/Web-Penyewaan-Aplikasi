@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String
+  email         String         @unique
+  password      String
+  role          Role           @default(USER)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  cart          Cart[]
+  notifications Notification[]
+  orders        Order[]
+  rentals       Rental[]
+
+  @@map("users")
+}
+
+model Application {
+  id          Int                  @id @default(autoincrement())
+  name        String
+  description String               @db.Text
+  category    String
+  thumbnail   String
+  appLink     String
+  isActive    Boolean              @default(true)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  pricing     ApplicationPricing[]
+  rentals     Rental[]
+
+  @@map("applications")
+}
+
+model ApplicationPricing {
+  id            Int         @id @default(autoincrement())
+  applicationId Int
+  duration      Int
+  price         Decimal     @db.Decimal(10, 2)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  cart          Cart[]
+  orderItems    OrderItem[]
+
+  @@unique([applicationId, duration])
+  @@map("application_pricing")
+}
+
+model Cart {
+  id                   Int                @id @default(autoincrement())
+  userId               Int
+  applicationPricingId Int
+  createdAt            DateTime           @default(now())
+  applicationPricing   ApplicationPricing @relation(fields: [applicationPricingId], references: [id], onDelete: Cascade)
+  user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, applicationPricingId])
+  @@index([applicationPricingId], map: "carts_applicationPricingId_fkey")
+  @@map("carts")
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  userId      Int
+  totalAmount Decimal     @db.Decimal(10, 2)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments    Payment[]
+
+  @@index([userId], map: "orders_userId_fkey")
+  @@map("orders")
+}
+
+model OrderItem {
+  id                   Int                @id @default(autoincrement())
+  orderId              Int
+  applicationPricingId Int
+  price                Decimal            @db.Decimal(10, 2)
+  duration             Int
+  createdAt            DateTime           @default(now())
+  applicationPricing   ApplicationPricing @relation(fields: [applicationPricingId], references: [id])
+  order                Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  rental               Rental?
+
+  @@index([applicationPricingId], map: "order_items_applicationPricingId_fkey")
+  @@index([orderId], map: "order_items_orderId_fkey")
+  @@map("order_items")
+}
+
+model Payment {
+  id           Int           @id @default(autoincrement())
+  orderId      Int
+  amount       Decimal       @db.Decimal(10, 2)
+  paymentProof String
+  status       PaymentStatus @default(PENDING)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  order        Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId], map: "payments_orderId_fkey")
+  @@map("payments")
+}
+
+model Rental {
+  id            Int          @id @default(autoincrement())
+  userId        Int
+  orderItemId   Int          @unique
+  applicationId Int
+  startDate     DateTime
+  endDate       DateTime
+  status        RentalStatus @default(PENDING)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  application   Application  @relation(fields: [applicationId], references: [id])
+  orderItem     OrderItem    @relation(fields: [orderItemId], references: [id])
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId], map: "rentals_applicationId_fkey")
+  @@index([userId], map: "rentals_userId_fkey")
+  @@map("rentals")
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  title     String
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "notifications_userId_fkey")
+  @@map("notifications")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum RentalStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  REJECTED
+}
