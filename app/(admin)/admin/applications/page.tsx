@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 const CATEGORIES = [
   "Productivity",
@@ -38,6 +39,9 @@ const emptyForm = {
 export default function AdminApplicationsPage() {
   const [apps, setApps] = useState<App[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editApp, setEditApp] = useState<App | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -92,10 +96,10 @@ export default function AdminApplicationsPage() {
 
   const handleSave = async () => {
     const filledPricing = form.pricing.filter((p) => p.price !== "");
+    const formData = new FormData();
     if (
       !form.name ||
       !form.description ||
-      !form.thumbnail ||
       !form.appLink ||
       filledPricing.length === 0
     ) {
@@ -104,13 +108,26 @@ export default function AdminApplicationsPage() {
     }
 
     setSaving(true);
-    const payload = {
-      ...form,
-      pricing: filledPricing.map((p) => ({
-        duration: p.duration,
-        price: parseFloat(p.price),
-      })),
-    };
+
+    formData.append("name", form.name);
+    formData.append("description", form.description);
+    formData.append("category", form.category);
+    formData.append("appLink", form.appLink);
+    formData.append("isActive", String(form.isActive));
+
+    if (thumbnailFile) {
+      formData.append("thumbnail", thumbnailFile);
+    }
+
+    formData.append(
+      "pricing",
+      JSON.stringify(
+        filledPricing.map((p) => ({
+          duration: p.duration,
+          price: parseFloat(p.price),
+        })),
+      ),
+    );
 
     const url = editApp
       ? `/api/admin/applications/${editApp.id}`
@@ -119,11 +136,14 @@ export default function AdminApplicationsPage() {
 
     const res = await fetch(url, {
       method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: formData,
     });
 
-    const data = await res.json();
+    const text = await res.text();
+
+    console.log("Response:", text);
+
+    const data = text ? JSON.parse(text) : null;
     setSaving(false);
 
     if (data.success) {
@@ -226,10 +246,12 @@ export default function AdminApplicationsPage() {
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <img
+                          <Image
                             src={app.thumbnail}
                             alt={app.name}
-                            className="w-8 h-8 rounded-lg object-cover"
+                            width={32}
+                            height={32}
+                            className="rounded-lg object-cover"
                           />
                           <div>
                             <p className="text-white font-medium">{app.name}</p>
@@ -390,17 +412,34 @@ export default function AdminApplicationsPage() {
 
               {/* Thumbnail */}
               <div>
-                <label className="block text-sm text-gray-300 mb-1.5">
-                  URL Thumbnail
+                <label className="block text-sm text-gray-300 mb-2">
+                  Thumbnail
                 </label>
+
                 <input
-                  value={form.thumbnail}
+                  type="file"
+                  accept="image/*"
                   onChange={(e) =>
-                    setForm({ ...form, thumbnail: e.target.value })
+                    setThumbnailFile(e.target.files?.[0] || null)
                   }
-                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition"
-                  placeholder="https://..."
+                  className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white file:bg-blue-600 file:border-0 file:px-3 file:py-1 file:rounded-md file:text-white"
                 />
+
+                {thumbnailFile && (
+                  <img
+                    src={URL.createObjectURL(thumbnailFile)}
+                    alt="Preview"
+                    className="mt-3 w-24 h-24 object-cover rounded-lg border border-gray-700"
+                  />
+                )}
+
+                {!thumbnailFile && form.thumbnail && (
+                  <img
+                    src={form.thumbnail}
+                    alt="Preview"
+                    className="mt-3 w-24 h-24 object-cover rounded-lg border border-gray-700"
+                  />
+                )}
               </div>
 
               {/* App Link */}

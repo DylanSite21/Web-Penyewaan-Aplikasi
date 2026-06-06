@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 const CATEGORIES = [
   "Semua",
@@ -143,10 +144,12 @@ export default function AppsPage() {
                 className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden flex flex-col"
               >
                 {/* Thumbnail */}
-                <img
+                <Image
                   src={app.thumbnail}
                   alt={app.name}
-                  className="w-full h-36 object-cover"
+                  width={32}
+                  height={32}
+                  className="rounded-lg object-cover"
                 />
 
                 {/* Content */}
