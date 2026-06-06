@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 
 type Order = {
   id: number;
@@ -16,20 +16,25 @@ type Order = {
   }[];
 };
 
-export default function PaymentPage({ params }: { params: { id: string } }) {
+export default function PaymentPage() {
   const router = useRouter();
+  const params = useParams();
+  const id = params.id as string;
+
   const [order, setOrder] = useState<Order | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/orders/${params.id}`)
+    if (!id) return;
+
+    fetch(`/api/orders/${id}`)
       .then((r) => r.json())
       .then((d) => {
         if (d.success) setOrder(d.data);
       });
-  }, [params.id]);
+  }, [id]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];

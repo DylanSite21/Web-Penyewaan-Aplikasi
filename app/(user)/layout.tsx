@@ -105,8 +105,10 @@ export default function UserLayout({
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-gray-900 border-r border-gray-800 z-30 transform transition-transform duration-200
-          ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 lg:static lg:z-auto`}
+        className={`fixed top-0 left-0 h-screen w-64 bg-gray-900 border-r border-gray-800 z-30
+    transform transition-transform duration-200 flex flex-col
+    ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
+    lg:translate-x-0 lg:static`}
       >
         {/* Logo */}
         <div className="p-6 border-b border-gray-800">
@@ -136,7 +138,7 @@ export default function UserLayout({
         </div>
 
         {/* Nav */}
-        <nav className="p-4 space-y-1">
+        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const active = pathname === item.href;
             return (

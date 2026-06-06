@@ -3,7 +3,11 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-type Params = { params: { id: string } };
+type Params = {
+  params: Promise<{
+    id: string;
+  }>;
+};
 
 // GET - Detail aplikasi
 export async function GET(_req: NextRequest, { params }: Params) {
@@ -12,9 +16,14 @@ export async function GET(_req: NextRequest, { params }: Params) {
     return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
 
+  const { id } = await params;
   const app = await prisma.application.findUnique({
-    where: { id: parseInt(params.id) },
-    include: { pricing: { orderBy: { duration: "asc" } } },
+    where: { id: parseInt(id) },
+    include: {
+      pricing: {
+        orderBy: { duration: "asc" },
+      },
+    },
   });
 
   if (!app) {
@@ -32,13 +41,13 @@ export async function PUT(req: NextRequest, { params }: Params) {
   }
 
   const { name, description, category, thumbnail, appLink, isActive, pricing } = await req.json();
-  const id = parseInt(params.id);
+  const { id } = await params;
 
   // Hapus pricing lama lalu buat ulang
-  await prisma.applicationPricing.deleteMany({ where: { applicationId: id } });
+  await prisma.applicationPricing.deleteMany({ where: { applicationId: parseInt(id) } });
 
   const app = await prisma.application.update({
-    where: { id },
+    where: { id: parseInt(id) },
     data: {
       name,
       description,
@@ -66,7 +75,8 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
     return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
 
-  await prisma.application.delete({ where: { id: parseInt(params.id) } });
+  const { id } = await params;
+  await prisma.application.delete({ where: { id: parseInt(id) } });
 
   return NextResponse.json({ success: true, message: "Aplikasi berhasil dihapus." });
 }
