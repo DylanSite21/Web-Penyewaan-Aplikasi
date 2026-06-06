@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 const CATEGORIES = [
   "Semua",
@@ -189,6 +190,12 @@ export default function AppsPage() {
                       </button>
                     ))}
                   </div>
+                  <Link
+                    href={`/apps/${app.id}`}
+                    className="px-4 py-2 bg-blue-600 rounded-lg"
+                  >
+                    Lihat Detail
+                  </Link>
 
                   {/* Success feedback */}
                   {successId === app.id && (
