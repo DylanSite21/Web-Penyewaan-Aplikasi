@@ -126,7 +126,7 @@ export default function Home() {
 
       {/* CTA */}
       <section className="max-w-7xl mx-auto px-6 pb-24">
-        <div className="bg-gradient-to-r from-blue-500/10 to-blue-600/10 border border-blue-500/20 rounded-3xl p-12 text-center">
+        <div className="bg-linear-r from-blue-500/10 to-blue-600/10 border border-blue-500/20 rounded-3xl p-12 text-center">
           <h2 className="text-4xl font-bold">Mulai Sewa Aplikasi Sekarang</h2>
 
           <p className="text-gray-400 mt-4">

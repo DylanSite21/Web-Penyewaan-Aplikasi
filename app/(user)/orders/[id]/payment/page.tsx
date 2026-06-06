@@ -14,6 +14,13 @@ type Order = {
       application: { name: string };
     };
   }[];
+  payments: {
+    id: number;
+    status: "PENDING" | "SUCCESS" | "REJECTED";
+    paymentProof: string;
+    amount: number;
+    createdAt: string;
+  }[];
 };
 
 export default function PaymentPage() {
@@ -65,6 +72,10 @@ export default function PaymentPage() {
       alert(data.message || "Gagal mengupload bukti pembayaran.");
     }
   };
+
+  const hasPaid = order?.payments.some(
+    (payment) => payment.status === "SUCCESS",
+  );
 
   if (!order) {
     return (
@@ -159,13 +170,19 @@ export default function PaymentPage() {
           </button>
         )}
 
-        <button
-          onClick={handleUpload}
-          disabled={!file || uploading}
-          className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition"
-        >
-          {uploading ? "Mengupload..." : "Kirim Bukti Pembayaran"}
-        </button>
+        {hasPaid ? (
+          <div className="rounded-xl border border-green-500/20 bg-green-500/10 p-4 text-sm text-green-200">
+            Pembayaran untuk order ini sudah diverifikasi. Terima kasih.
+          </div>
+        ) : (
+          <button
+            onClick={handleUpload}
+            disabled={!file || uploading}
+            className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition"
+          >
+            {uploading ? "Mengupload..." : "Kirim Bukti Pembayaran"}
+          </button>
+        )}
       </div>
     </div>
   );

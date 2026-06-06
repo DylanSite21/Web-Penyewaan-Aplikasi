@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { syncExpiredRentals } from "@/lib/helpers";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -9,6 +10,8 @@ export async function GET() {
   if (!session || session.user.role !== "ADMIN") {
     return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
+
+  await syncExpiredRentals();
 
   const [
     totalUsers,

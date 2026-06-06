@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AppRental",
+  title: "AppsRental",
   description: "Platform Penyewaan Aplikasi Dibuat oleh Dylan",
 };
 
