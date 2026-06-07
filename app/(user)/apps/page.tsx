@@ -136,72 +136,110 @@ export default function AppsPage() {
           <p className="text-gray-500">Tidak ada aplikasi ditemukan.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
           {apps.map((app) => {
             const cheapest = app.pricing[0];
             return (
               <div
                 key={app.id}
-                className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden flex flex-col"
+                className="group relative bg-linear-to-b from-[#12161F] to-[#0F111A] border border-[#2F3646] rounded-xl overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:border-[#00A0FF]/50"
               >
-                {/* Thumbnail */}
-                <Image
-                  src={app.thumbnail}
-                  alt={app.name}
-                  width={32}
-                  height={32}
-                  className="rounded-lg object-cover"
-                />
+                {/* Thumbnail Section - Epic Games Style */}
+                <div className="relative aspect-video overflow-hidden bg-[#0A0C12]">
+                  <Image
+                    src={app.thumbnail}
+                    alt={app.name}
+                    width={400}
+                    height={225}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  {/* Overlay gradient seperti Epic Games */}
+                  <div className="absolute inset-0 bg-linear-to-t from-[#0F111A] via-transparent to-transparent opacity-60" />
 
-                {/* Content */}
-                <div className="p-4 flex flex-col flex-1">
-                  <div className="flex items-start justify-between gap-2 mb-1">
-                    <h3 className="text-white font-semibold text-sm">
+                  {/* Category Badge - Top Left */}
+                  <span className="absolute top-3 left-3 z-10 text-[10px] font-semibold uppercase tracking-wider bg-black/60 backdrop-blur-sm text-gray-300 px-2.5 py-1 rounded-full border border-white/10">
+                    {app.category}
+                  </span>
+
+                  {/* Pricing Badge - Top Right (harga termurah) */}
+                  {cheapest && (
+                    <div className="absolute top-3 right-3 z-10 flex items-center gap-1 bg-black/70 backdrop-blur-sm rounded-full px-2.5 py-1 border border-white/15">
+                      <span className="text-[10px] text-gray-300 font-medium">
+                        Start from
+                      </span>
+                      <span className="text-white text-xs font-bold">
+                        Rp {cheapest.price.toLocaleString("id-ID")}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Content Section */}
+                <div className="p-4 flex flex-col gap-3">
+                  {/* Title & Platform Icons */}
+                  <div className="flex items-start justify-between">
+                    <h3 className="text-white font-bold text-base tracking-tight group-hover:text-blue-400 transition-colors line-clamp-1">
                       {app.name}
                     </h3>
-                    <span className="shrink-0 text-xs bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full">
-                      {app.category}
-                    </span>
+                    <div className="flex items-center gap-1.5 text-gray-500 text-xs">
+                      <i className="fab fa-windows" />
+                      <i className="fab fa-apple" />
+                    </div>
                   </div>
-                  <p className="text-gray-400 text-xs line-clamp-2 mb-3">
+
+                  {/* Description */}
+                  <p className="text-gray-400 text-xs leading-relaxed line-clamp-2">
                     {app.description}
                   </p>
 
-                  {/* Pricing options */}
-                  <div className="space-y-1.5 mb-4 flex-1">
-                    {app.pricing.map((p) => (
+                  {/* Pricing Options - seperti pilihan edisi di Epic */}
+                  <div className="mt-1 space-y-2">
+                    {app.pricing.map((p, idx) => (
                       <button
                         key={p.id}
                         disabled={addingId === p.id}
                         onClick={() => addToCart(p.id, app.id)}
-                        className="w-full flex items-center justify-between px-3 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition group"
+                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all duration-150 bg-blue-200/10 border border-blue-500/30 hover:bg-blue-600/20"
+                           
+                            ${addingId === p.id ? "cursor-not-allowed opacity-70" : "hover:border-blue-500/50"}
+                          `}
                       >
-                        <span className="text-gray-300 text-xs">
-                          {p.duration} hari
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <span className="text-white text-xs font-semibold">
-                            Rp {Number(p.price).toLocaleString("id-ID")}
+                        <div className="flex flex-col items-start">
+                          <span className="text-gray-200 text-xs font-medium">
+                            {p.duration} {p.duration === 1 ? "Hari" : "Hari"}
                           </span>
-                          <span className="text-blue-400 text-xs group-hover:text-blue-300">
-                            {addingId === p.id ? "..." : "+ Keranjang"}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-white text-sm font-bold">
+                            Rp {p.price.toLocaleString("id-ID")}
+                          </span>
+                          <span className="text-blue-400 text-xs transition-all group-hover:text-blue-300">
+                            {addingId === p.id ? (
+                              <i className="fas fa-spinner fa-spin" />
+                            ) : (
+                              <i className="fas fa-shopping-cart" />
+                            )}
                           </span>
                         </div>
                       </button>
                     ))}
                   </div>
+
+                  {/* Detail Button - Epic Style */}
                   <Link
                     href={`/apps/${app.id}`}
-                    className="px-4 py-2 bg-blue-600 rounded-lg"
+                    className="mt-2 w-full py-2.5 bg-[#0078F2] hover:bg-[#0080FF] text-white text-sm font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 hover:shadow-blue-600/30 group"
                   >
-                    Lihat Detail
+                    <span>Lihat Detail</span>
+                    <i className="fas fa-arrow-right text-xs transition-transform group-hover:translate-x-1" />
                   </Link>
 
-                  {/* Success feedback */}
+                  {/* Success Feedback - Toast Style */}
                   {successId === app.id && (
-                    <p className="text-green-400 text-xs text-center">
-                      ✓ Ditambahkan ke keranjang
-                    </p>
+                    <div className="absolute bottom-20 left-4 right-4 success-toast bg-green-500/90 backdrop-blur-sm text-white text-xs py-2 px-3 rounded-lg flex items-center justify-center gap-2 animate-in slide-in-from-bottom-2">
+                      <i className="fas fa-check-circle" />
+                      <span>✓ Ditambahkan ke keranjang</span>
+                    </div>
                   )}
                 </div>
               </div>

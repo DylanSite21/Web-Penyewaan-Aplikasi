@@ -12,13 +12,6 @@ export default function Home() {
 
           <div className="flex items-center gap-3">
             <Link
-              href="/applications"
-              className="text-gray-300 hover:text-white transition"
-            >
-              Aplikasi
-            </Link>
-
-            <Link
               href="/login"
               className="px-4 py-2 rounded-lg bg-blue-500 hover:bg-blue-600 transition"
             >
@@ -32,7 +25,7 @@ export default function Home() {
       <section className="max-w-7xl mx-auto px-6 py-24">
         <div className="text-center">
           <div className="inline-flex items-center gap-2 border border-blue-500/20 bg-blue-500/10 px-4 py-2 rounded-full text-blue-400 text-sm mb-6">
-            🚀 Platform Penyewaan Aplikasi Premium
+            Platform Penyewaan Aplikasi Premium
           </div>
 
           <h1 className="text-5xl md:text-6xl font-bold leading-tight max-w-4xl mx-auto">
@@ -41,8 +34,8 @@ export default function Home() {
           </h1>
 
           <p className="mt-6 text-gray-400 text-lg max-w-2xl mx-auto">
-            Canva Pro, ChatGPT Plus, CapCut Pro, Microsoft 365 dan berbagai
-            aplikasi premium lainnya dengan harga yang lebih terjangkau.
+            Dapatkan akses ke aplikasi favoritmu tanpa harus membeli. Sewa
+            sekarang
           </p>
 
           <div className="flex justify-center gap-4 mt-10">
