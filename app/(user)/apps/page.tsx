@@ -13,6 +13,7 @@ const CATEGORIES = [
   "Development",
   "Marketing",
   "Finance",
+  "Entertainment",
 ];
 
 type Pricing = { id: number; duration: number; price: number };

@@ -11,6 +11,7 @@ const CATEGORIES = [
   "Development",
   "Marketing",
   "Finance",
+  "Entertainment",
 ];
 const DURATIONS = [7, 30, 90];
 
